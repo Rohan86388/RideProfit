@@ -1,0 +1,12 @@
+package com.rohan.rideprofit;
+import android.app.Activity;import android.os.Bundle;import android.graphics.Color;import android.graphics.drawable.GradientDrawable;import android.widget.*;import java.util.Locale;
+public class MainActivity extends Activity {
+ String[] labels={"Offered fare (₹)","Paid km","Pickup km","Petrol ₹/L","Mileage km/L","Commission %","Fixed cost per ride ₹","Other costs ₹"};
+ String[] defaults={"250","5","2.5","106","16","20","106.33","0"};
+ EditText[] fields=new EditText[8];
+ public void onCreate(Bundle b){super.onCreate(b); ScrollView scroll=new ScrollView(this); LinearLayout root=new LinearLayout(this);root.setOrientation(1);root.setPadding(32,80,32,64);root.setBackground(new GradientDrawable(GradientDrawable.Orientation.TL_BR,new int[]{0xff073b2b,0xff147a52,0xff092d25}));scroll.addView(root);setContentView(scroll);
+ TextView title=new TextView(this);title.setText("RideProfit 1.0\nRide profitability");title.setTextSize(28);title.setTextColor(Color.WHITE);root.addView(title);
+ for(int i=0;i<8;i++){TextView l=new TextView(this);l.setText(labels[i]);l.setTextColor(Color.WHITE);root.addView(l);EditText e=new EditText(this);e.setSingleLine();e.setInputType(8194);e.setText(getPreferences(0).getString("field"+i,defaults[i]));e.setTextColor(Color.WHITE);fields[i]=e;root.addView(e);}
+ Button calc=new Button(this);calc.setText("Calculate ride");root.addView(calc);TextView result=new TextView(this);result.setTextColor(Color.WHITE);result.setTextSize(22);root.addView(result);
+ calc.setOnClickListener(v->{try{double[] a=new double[8];for(int i=0;i<8;i++)a[i]=Double.parseDouble(fields[i].getText().toString());double n=Profit.net(a[0],a[1],a[2],a[3],a[4],a[5],a[6],a[7]);double fuel=(a[1]+a[2])*a[3]/a[4];double be=(fuel+a[6]+a[7])/(1-a[5]/100);result.setText(String.format(Locale.US,"%s ₹%.2f\nFuel ₹%.2f\nBreak-even fare ₹%.2f\nTotal distance %.2f km",n>=0?"Profit":"Loss",Math.abs(n),fuel,be,a[1]+a[2]));android.content.SharedPreferences.Editor ed=getPreferences(0).edit();for(int i=0;i<8;i++)ed.putString("field"+i,fields[i].getText().toString());ed.apply();}catch(Exception ex){result.setText("Enter valid non-negative values, mileage above zero and commission below 100%.");}});}
+}
